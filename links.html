@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OutLift — Links</title>
+<meta name="description" content="OutLift: the training app for lifters. Join the beta and follow us.">
+<link rel="icon" href="logo-mark.png">
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(fonts/SpaceGrotesk_700Bold.ttf) format("truetype")}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#fff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:56px 16px 40px;text-align:center}
+.logo{width:72px;height:72px}
+h1{font:700 28px/1 "Space Grotesk";letter-spacing:.16em;margin:18px 0 8px}
+.tag{color:#8E8E93;margin-bottom:36px}
+a.btn{display:block;padding:17px 20px;border:1px solid #26262A;border-radius:16px;background:#111113;color:#fff;text-decoration:none;font-weight:600;transition:border-color .15s,transform .15s}
+a.btn+a.btn{margin-top:12px}
+a.btn:hover,a.btn:focus-visible{border-color:#C6FF3D;transform:translateY(-1px);outline:none}
+a.main{background:#C6FF3D;border-color:#C6FF3D;color:#000}
+.grid{position:fixed;inset:0;z-index:-2;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse 90% 70% at 50% 60%,#000 25%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 60%,#000 25%,transparent 80%)}
+/* logo grande che esce dall'angolo in basso a destra, sfumato verso il centro */
+.bg-logo{position:fixed;z-index:-1;right:-34vmin;bottom:-22vmin;width:115vmin;max-width:760px;opacity:.32;transform:rotate(-8deg);pointer-events:none;mask-image:linear-gradient(315deg,#000 50%,transparent 95%);-webkit-mask-image:linear-gradient(315deg,#000 50%,transparent 95%)}
+footer{margin-top:44px;font-size:13px;color:#8E8E93}
+footer a{color:#8E8E93}
+</style>
+</head>
+<body>
+<div class="grid"></div><img class="bg-logo" src="logo-mark.png" alt="">
+<main>
+<img class="logo" src="logo-mark.png" alt="OutLift logo">
+<h1>OUTLIFT</h1>
+<p class="tag">Stop guessing. Start progressing.</p>
+<a class="btn main" href="index.html">Join the beta — iPhone &amp; Android</a>
+<a class="btn" href="https://www.instagram.com/outlift.hq/" target="_blank" rel="noopener">Instagram</a>
+<a class="btn" href="https://www.tiktok.com/@outlift.hq" target="_blank" rel="noopener">TikTok</a>
+<a class="btn" href="mailto:outlift.hq@gmail.com">Email us</a>
+<footer><a href="privacy.html">Privacy</a></footer>
+</main>
+</body>
+</html>
