@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OutLift — The lifting app</title>
+<meta name="description" content="Track every set, follow programs built on science, and learn why they work. Join the OutLift beta.">
+<link rel="icon" href="logo-mark.png">
+<style>
+/* fonts served from this site: no visitor data goes to Google */
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(fonts/SpaceGrotesk_500Medium.ttf) format("truetype")}
+@font-face{font-family:"Space Grotesk";font-weight:600;font-display:swap;src:url(fonts/SpaceGrotesk_600SemiBold.ttf) format("truetype")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(fonts/SpaceGrotesk_700Bold.ttf) format("truetype")}
+:root{--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--bg:#000;--s1:#111113;--s2:#1C1C1F;--s3:#2A2A2E;--bd:#26262A;--bd2:#3A3A3F;--t1:#fff;--t2:#A1A1A6;--t3:#8E8E93;--lime:#C6FF3D;--amber:#FFB340;--pad:max(40px,7vw);--ps:.9;--fs:1}
+/* big screens: phones and floating cards grow with the window */
+@media (min-width:1500px) and (min-height:860px){:root{--ps:1.08;--fs:1.12}}
+@media (min-width:1800px) and (min-height:960px){:root{--ps:1.22;--fs:1.25}}
+@media (min-width:2200px) and (min-height:1100px){:root{--ps:1.38;--fs:1.38}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+html,body{background:var(--bg);color:var(--t1);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+em{font-style:normal;color:var(--lime)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:24px;padding:110px var(--pad) 60px;overflow:hidden;isolation:isolate}
+.grid{position:absolute;inset:0;z-index:-2;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 70% 60% at 65% 50%,#000 20%,transparent 75%)}
+.glow{position:absolute;z-index:-1;width:720px;height:720px;top:50%;transform:translateY(-50%);background:radial-gradient(circle,rgba(198,255,61,.12),transparent 62%);pointer-events:none}
+.hero .glow{right:2%}
+.bars{position:absolute;right:-40px;bottom:-30px;z-index:-1;display:flex;align-items:flex-end;gap:22px;transform:skewX(-14deg)}
+.bars i{display:block;width:120px;background:var(--lime)}
+.bars i:nth-child(1){height:110px}.bars i:nth-child(2){height:230px}.bars i:nth-child(3){height:400px}
+nav.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:30px var(--pad)}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px/1 "Space Grotesk";letter-spacing:.16em}
+.brand img{width:28px;height:28px}
+.soc{display:flex;gap:22px;font-size:14px;color:var(--t2)}
+.soc a{transition:color .2s}.soc a:hover{color:var(--t1)}
+.copy{max-width:max(600px,40vw);position:relative}
+.eyebrow{display:flex;align-items:center;gap:14px;font:600 clamp(13px,.85vw,20px) "Space Grotesk";letter-spacing:.22em;color:var(--lime);margin-bottom:1.7em;text-transform:uppercase}
+.eyebrow::before{content:"";width:2.4em;height:2px;background:var(--lime)}
+h1{font:700 clamp(38px,5vw,120px)/.98 "Space Grotesk";letter-spacing:-.045em;margin-bottom:.33em}
+h1 .ln{display:block;white-space:nowrap}
+.sub{font-size:clamp(17px,1.15vw,26px);line-height:1.55;color:var(--t2);max-width:26em;margin-bottom:1.9em}
+.sub b{color:var(--t1);font-weight:500}
+
+/* ---------- signup + survey ---------- */
+.signup{max-width:max(480px,27vw);font-size:clamp(15px,.9vw,20px)}
+.signup form.join input{font-size:1.05em}
+.signup .btn-lime{font-size:1em;padding:1.05em 1.45em}
+.signup .meta{font-size:.85em}
+form.join{display:flex;gap:6px;background:rgba(17,17,19,.85);backdrop-filter:blur(10px);border:1px solid var(--bd2);border-radius:18px;padding:6px;transition:border-color .2s,box-shadow .2s}
+form.join:focus-within{border-color:var(--lime);box-shadow:0 0 0 4px rgba(198,255,61,.12)}
+form.join input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--t1);font:16px var(--sans);padding:0 16px}
+form.join input::placeholder{color:var(--t3)}
+.btn-lime{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--lime);color:#000;border:0;border-radius:13px;font:700 15px var(--sans);padding:16px 22px;cursor:pointer;white-space:nowrap;transition:transform .15s,filter .15s}
+.btn-lime:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn-ghost{background:transparent;border:0;color:var(--t2);font:500 14px var(--sans);cursor:pointer;padding:14px 10px}
+.btn-ghost:hover{color:var(--t1)}
+.meta{margin-top:16px;font-size:13px;color:var(--t3);line-height:1.6}
+.meta b{color:var(--t1);font-weight:600}
+.meta a{text-decoration:underline;text-underline-offset:2px}
+.err{color:#FF6B6B;font-size:13px;margin-top:10px;display:none}
+.survey{display:none;background:var(--s1);border:1px solid var(--bd2);border-radius:22px;padding:22px;text-align:left}
+.survey h3{font:700 20px "Space Grotesk";letter-spacing:-.02em}
+.survey h3 em{font-weight:700}
+.survey>p{color:var(--t2);font-size:14px;margin:4px 0 16px}
+.q{margin-top:14px}
+.q label{display:block;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-bottom:8px}
+.q label small{text-transform:none;letter-spacing:0;font-weight:500;color:#636366}
+.chips-in{display:flex;flex-wrap:wrap;gap:6px}
+.chips-in button{background:var(--s2);border:1px solid transparent;color:var(--t2);border-radius:999px;padding:8px 13px;font:500 13px var(--sans);cursor:pointer;transition:all .15s}
+.chips-in button:hover{color:var(--t1)}
+.chips-in button[aria-pressed=true]{background:rgba(198,255,61,.12);border-color:var(--lime);color:var(--lime)}
+.survey .act{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+.done{display:none;background:var(--s1);border:1px solid rgba(198,255,61,.4);border-radius:22px;padding:22px;text-align:left}
+.done h3{font:700 22px "Space Grotesk"}
+.done p{color:var(--t2);font-size:14px;margin-top:6px;line-height:1.5}
+
+/* ---------- phone ---------- */
+.stage{position:relative;height:min(calc(845px * var(--ps)),90vh);display:flex;align-items:center;justify-content:center;perspective:2000px;text-align:left}
+.phone{position:relative;width:340px;height:700px;flex-shrink:0;transform-style:preserve-3d;transform:scale(var(--ps)) rotateY(-26deg) rotateX(9deg) rotateZ(4deg);transition:transform .25s ease-out}
+.left .phone{transform:scale(var(--ps)) rotateY(24deg) rotateX(8deg) rotateZ(-3deg)}
+.edge{position:absolute;inset:0;border-radius:60px;background:linear-gradient(90deg,#0d0d0f,#4b4b50 35%,#202023 65%,#0a0a0b);transform:translateZ(-16px) translateX(10px)}
+.left .edge{transform:translateZ(-16px) translateX(-10px)}
+.body{position:absolute;inset:0;border-radius:60px;background:linear-gradient(150deg,#77777c,#2c2c30 25%,#161618 70%,#55555a);padding:4px;box-shadow:-70px 80px 110px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06)}
+.left .body{box-shadow:70px 80px 110px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06)}
+.bezel{width:100%;height:100%;border-radius:56px;background:#000;padding:11px}
+.btn{position:absolute;width:5px;border-radius:2px;background:linear-gradient(90deg,#2e2e32,#6c6c70)}
+.screen{position:relative;width:100%;height:100%;border-radius:45px;overflow:hidden;background:#000}
+.screen img.shot{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.glare{position:absolute;inset:0;z-index:9;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.03) 30%,transparent 45%)}
+.left .glare{background:linear-gradient(242deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.03) 30%,transparent 45%)}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:104px;height:30px;background:#000;border-radius:20px;z-index:10}
+.sb{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;justify-content:space-between;align-items:center;padding:17px 30px 16px 34px;font:600 15px var(--sans);color:#fff;background:linear-gradient(#000 70%,transparent)}
+.sb svg{height:12px}
+/* second phone peeking behind */
+.phone.back{position:absolute;transform:scale(calc(var(--ps) * .8)) rotateY(-26deg) rotateX(9deg) rotateZ(4deg) translate3d(0,0,-140px);filter:brightness(.78);z-index:-1}
+.left .phone.back{transform:scale(calc(var(--ps) * .8)) rotateY(24deg) rotateX(8deg) rotateZ(-3deg) translate3d(0,0,-140px)}
+.duo .phone.front{translate:calc(-78px * var(--ps)) 10px}.duo .phone.back{translate:calc(166px * var(--ps)) -40px}
+.left .duo .phone.front{translate:calc(78px * var(--ps)) 10px}.left .duo .phone.back{translate:calc(-166px * var(--ps)) -40px}
+
+/* floating cards */
+.float{position:absolute;z-index:20;transform-style:preserve-3d;scale:var(--fs);background:rgba(22,22,25,.86);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:12px 14px;box-shadow:0 30px 60px rgba(0,0,0,.6);display:flex;align-items:center;gap:12px;white-space:nowrap;animation:bob 6s ease-in-out infinite}
+.float.b{animation-duration:7s;animation-delay:-2s}
+@keyframes bob{50%{translate:0 -10px}}
+.ic{flex-shrink:0;width:38px;height:38px;border-radius:12px;background:var(--lime);display:grid;place-items:center;color:#000;font:800 13px "Space Grotesk"}
+.ic.am{background:var(--amber)}
+.float small{display:block;font:600 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.float b{font:700 15px var(--sans)}
+.sample{position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#4a4a4f;white-space:nowrap}
+.fl-l{right:calc(100% - 40px)}.fl-r{left:calc(100% - 30px)}
+
+/* ---------- lifter picker ---------- */
+.intro{padding:120px var(--pad) 30px;text-align:center}
+.intro h2{font:700 clamp(34px,4vw,96px)/1.02 "Space Grotesk";letter-spacing:-.04em;margin:0 auto .35em;max-width:16em}
+.intro p{color:var(--t2);font-size:clamp(17px,1.15vw,26px);max-width:31em;margin:0 auto 1.9em;line-height:1.55}
+.picker{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:max(900px,55vw);margin:0 auto}
+.picker a{border:1px solid var(--bd2);border-radius:999px;padding:.73em 1.2em;font:500 clamp(15px,.95vw,21px) var(--sans);color:var(--t2);transition:all .2s;background:var(--s1)}
+.picker a:hover{border-color:var(--lime);color:var(--t1)}
+.picker a span{color:var(--lime);font-family:"Space Grotesk";font-weight:700;margin-right:6px}
+
+/* ---------- feature sections ---------- */
+.feat{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:40px;padding:40px var(--pad);min-height:92vh;isolation:isolate}
+.feat.left .stage{order:-1}
+.feat .glow{width:620px;height:620px}
+.feat.left .glow{left:0}.feat.right .glow{right:0}
+.feat .copy{max-width:max(540px,34vw)}
+.num{font:700 clamp(14px,.9vw,20px) "Space Grotesk";letter-spacing:.2em;color:var(--t3);margin-bottom:1.2em;display:flex;gap:12px;align-items:center}
+.num span{color:var(--lime)}
+.feat .copy h2{font:700 clamp(34px,3.7vw,90px)/1 "Space Grotesk";letter-spacing:-.04em;margin-bottom:.4em}
+.feat p.lead{font-size:clamp(17px,1.15vw,26px);line-height:1.6;color:var(--t2);margin-bottom:1.5em}
+.feat p.lead b{color:var(--t1);font-weight:500}
+.pts{list-style:none;display:grid;gap:.85em;font-size:clamp(15px,.95vw,21px)}
+.pts li{display:flex;gap:.8em;align-items:flex-start;line-height:1.45}
+.pts li::before{content:"";flex-shrink:0;margin-top:.35em;width:.65em;height:.65em;background:var(--lime);transform:skewX(-14deg)}
+.pts li small{display:block;color:var(--t3);font-size:.86em;margin-top:2px}
+.soon{display:inline-block;font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--t3);border:1px solid var(--bd2);border-radius:6px;padding:2px 6px;margin-left:4px;vertical-align:1px}
+
+/* ---------- final ---------- */
+.final{position:relative;padding:140px var(--pad) 110px;text-align:center;overflow:hidden;isolation:isolate}
+.final .glow{left:50%;top:55%;transform:translate(-50%,-50%);width:900px;height:900px}
+.final .big{width:clamp(90px,7vw,170px);height:clamp(90px,7vw,170px);margin:0 auto 34px}
+.final h2{font:700 clamp(40px,5.5vw,128px)/.98 "Space Grotesk";letter-spacing:-.045em;margin-bottom:.25em}
+.final>p{color:var(--t2);font-size:clamp(17px,1.15vw,26px);margin-bottom:1.9em}
+.final .signup{margin:0 auto}
+footer{border-top:1px solid var(--bd);padding:28px var(--pad);display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:13px;color:var(--t3);flex-wrap:wrap}
+footer .links{display:flex;gap:22px}
+footer a:hover{color:var(--t1)}
+
+/* ---------- mobile ---------- */
+@media (max-width:960px){
+ :root{--pad:20px}
+ .hero{grid-template-columns:1fr;padding:96px 20px 0;text-align:center;gap:0}
+ nav.top{padding:22px 20px}.soc{display:none}
+ .hero .copy{margin:0 auto}
+ .eyebrow{justify-content:center;font-size:12px;margin-bottom:20px}
+ .sub{font-size:16px;margin:0 auto 26px}
+ .signup{margin:0 auto}
+ form.join{flex-direction:column}
+ form.join input{padding:15px 14px;text-align:center}
+ .stage{height:560px;margin-top:10px}
+ .phone{transform:scale(.72) rotateY(-14deg) rotateX(8deg) rotateZ(3deg)}
+ .left .phone{transform:scale(.72) rotateY(14deg) rotateX(8deg) rotateZ(-3deg)}
+ .phone.back,.left .phone.back{display:none}
+ .duo .phone.front,.left .duo .phone.front{translate:0 0}
+ .fl-l{right:auto;left:-60px}.fl-r{left:auto;right:-60px}
+ .bars{right:-60px;bottom:-20px;gap:14px}.bars i{width:70px}
+ .bars i:nth-child(1){height:70px}.bars i:nth-child(2){height:140px}.bars i:nth-child(3){height:240px}
+ .sample{bottom:-10px}
+ .intro{padding:90px 20px 10px}.intro p{font-size:16px}
+ .picker a{font-size:14px;padding:10px 14px}
+ .feat{grid-template-columns:1fr;gap:0;padding:70px 20px 10px;min-height:0}
+ .feat.left .stage{order:0}
+ .feat p.lead{font-size:16px}
+ .final{padding:100px 20px 80px}.final .big{width:90px;height:90px}
+ footer{flex-direction:column;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<template id="tpl-sb"><div class="sb"><span>18:41</span><svg viewBox="0 0 64 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M30 3a9 9 0 0 1 12 0l-1.6 1.7a6.6 6.6 0 0 0-8.8 0zM32.6 6a5.3 5.3 0 0 1 6.8 0L36 9.6z"/><rect x="46" y="1" width="16" height="10" rx="3" fill="none" stroke="#fff" opacity=".5"/><rect x="48" y="3" width="11" height="6" rx="1.5"/></svg></div></template>
+
+<template id="tpl-signup">
+ <div class="signup">
+  <form class="join" novalidate>
+   <input type="email" name="email" placeholder="Your email" aria-label="Email" autocomplete="email" required>
+   <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+   <button class="btn-lime" type="submit">Join the beta <span aria-hidden="true">→</span></button>
+  </form>
+  <div class="err" role="alert">Enter a valid email address.</div>
+  <div class="survey" aria-live="polite">
+   <h3>You're in. <em>Help us shape OutLift.</em></h3>
+   <p>Five quick taps, all optional. It tells us who's training with us.</p>
+   <div class="q" data-q="experience"><label>How long have you been lifting?</label><div class="chips-in"><button type="button">Not yet</button><button type="button">Under 1 year</button><button type="button">1–3 years</button><button type="button">3+ years</button></div></div>
+   <div class="q" data-q="style" data-multi><label>How do you train? <small>pick all that apply</small></label><div class="chips-in"><button type="button">Powerlifting</button><button type="button">Bodybuilding</button><button type="button">Powerbuilding</button><button type="button">Weightlifting</button><button type="button">Streetlifting</button><button type="button">General fitness</button><button type="button">Other sport</button></div></div>
+   <div class="q" data-q="age"><label>Age</label><div class="chips-in"><button type="button">16–17</button><button type="button">18–24</button><button type="button">25–34</button><button type="button">35+</button></div></div>
+   <div class="q" data-q="phone"><label>Your phone</label><div class="chips-in"><button type="button">iPhone</button><button type="button">Android</button></div></div>
+   <div class="q" data-q="source"><label>Where did you find us?</label><div class="chips-in"><button type="button">TikTok</button><button type="button">Instagram</button><button type="button">A friend</button><button type="button">Other</button></div></div>
+   <div class="act"><button type="button" class="btn-ghost" data-skip>Skip</button><button type="button" class="btn-lime" data-send>Done</button></div>
+  </div>
+  <div class="done" aria-live="polite"><h3>See you in <em>January.</em></h3><p>We'll email you to confirm, a few days before the beta opens, and the day it's live. In the meantime, follow us on Instagram and TikTok.</p></div>
+  <div class="meta">Free early access · <b>iPhone &amp; Android</b> · January 2027<br>16+ only. We'll only email you about the beta. <a href="privacy.html">Privacy Policy</a></div>
+ </div>
+</template>
+
+<section class="hero">
+ <div class="grid"></div><div class="glow"></div>
+ <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
+ <nav class="top">
+  <div class="brand"><img src="logo-mark.png" alt="">OUTLIFT</div>
+  <div class="soc"><a href="https://www.instagram.com/outlift.hq/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@outlift.hq" target="_blank" rel="noopener">TikTok</a></div>
+ </nav>
+ <div class="copy">
+  <div class="eyebrow">The lifting app</div>
+  <h1><span class="ln">Stop guessing.</span><span class="ln">Start progressing<em>.</em></span></h1>
+  <p class="sub">Every set logged, every program <b>built on science</b>, every lesson one tap away. Built from lifters, for lifters.</p>
+  <div data-signup></div>
+ </div>
+ <div class="stage">
+  <div class="phone" id="heroPhone">
+   <div class="edge"></div>
+   <div class="body"><span class="btn" style="left:-3px;top:124px;height:30px"></span><span class="btn" style="left:-3px;top:176px;height:58px"></span><span class="btn" style="left:-3px;top:244px;height:58px"></span><span class="btn" style="right:-3px;top:196px;height:90px"></span>
+    <div class="bezel"><div class="screen"><img class="shot" src="img/home.png" alt="OutLift home screen: today's workout, Upper B, with last week's numbers"><div data-sb></div><div class="island"></div><div class="glare"></div></div></div>
+   </div>
+   <div class="float fl-l" style="top:46%"><div class="ic">+2.5</div><div><small>Overhead Press</small><b>Beat last week: <em>62.5 kg × 6</em></b></div></div>
+   <div class="float b fl-r" style="top:9%"><div class="ic">12</div><div><small>Streak</small><b>12 weeks <em>in a row</em></b></div></div>
+   <div class="sample">Sample data</div>
+  </div>
+ </div>
+</section>
+
+<section class="intro">
+ <div class="eyebrow" style="justify-content:center">Built for every lifter</div>
+ <h2>Whatever you lift,<br><em>OutLift</em> has your back.</h2>
+ <p>Strength, size, or your very first squat. Pick your path, the app adapts to you.</p>
+ <div class="picker">
+  <a href="#power"><span>01</span>Powerlifter</a>
+  <a href="#new"><span>02</span>New to lifting</a>
+  <a href="#split"><span>03</span>Building a split</a>
+  <a href="#data"><span>04</span>Numbers nerd</a>
+  <a href="#science"><span>05</span>Science-minded</a>
+  <a href="#log"><span>06</span>Every lifter</a>
+ </div>
+</section>
+
+<!-- 01 POWERLIFTER -->
+<section class="feat left" id="power">
+ <div class="glow"></div>
+ <div class="copy">
+  <div class="num"><span>01</span>— POWERLIFTING</div>
+  <h2>Powerlifter?<br><em>We got you.</em></h2>
+  <p class="lead">Tell OutLift your 1RMs, your target and how many weeks you've got. It builds the program <b>block by block</b>: accumulation, a deload, then heavier and heavier, with every load set from your max.</p>
+  <ul class="pts">
+   <li><div>Loads in % of your 1RM<small>Each block has its own progression rule.</small></div></li>
+   <li><div>Real competition variants<small>Pause, tempo, pin, Larsen, deficit, bands and chains. 35 for the squat alone.</small></div></li>
+   <li><div>One 1RM per lift<small>Every variant keeps its own records, and they all share the same max.</small></div></li>
+  </ul>
+ </div>
+ <div class="stage duo">
+  <div class="phone back">
+   <div class="edge"></div>
+   <div class="body"><div class="bezel"><div class="screen"><img class="shot" src="img/variants.png" alt="Back Squat variants: pause, tempo and more" loading="lazy"><div data-sb></div><div class="island"></div><div class="glare"></div></div></div></div>
+  </div>
+  <div class="phone front">
+   <div class="edge"></div>
+   <div class="body"><span class="btn" style="right:-3px;top:124px;height:30px"></span><span class="btn" style="right:-3px;top:176px;height:58px"></span><span class="btn" style="left:-3px;top:196px;height:90px"></span>
+    <div class="bezel"><div class="screen"><img class="shot" src="img/program.png" alt="Active powerlifting program: 12 weeks in three blocks" loading="lazy"><div data-sb></div><div class="island"></div><div class="glare"></div></div></div>
+   </div>
+   <div class="float b fl-l" style="bottom:16%"><div class="ic">12</div><div><small>Weeks · 3 blocks</small><b>Squat 163.5 → <em>180 kg</em></b></div></div>
+   <div class="sample">Sample data</div>
+  </div>
+ </div>
+</section>
+
+<!-- 02 NEW TO LIFTING -->
+<section class="feat right" id="new">
+ <div class="glow"></div>
+ <div class="copy">
+  <div class="num"><span>02</span>— BEGINNERS</div>
+  <h2>New to lifting?<br><em>You're in the right place.</em></h2>
+  <p class="lead">Most apps throw everything at you on day one. OutLift starts with <b>Essential mode</b>: warm-up sets and working sets, and only the numbers that matter. No jargon, nothing to figure out.</p>
+  <ul class="pts">
+   <li><div>Learn, five levels deep<small>From your first rep to reading meta-analyses.</small></div></li>
+   <li><div>Short lessons, real quizzes<small>Pass the quiz, unlock the next level, earn your badge.</small></div></li>
+   <li><div>Grow at your pace<small>Switch on the full toolkit whenever you're ready.</small></div></li>
+  </ul>
+ </div>
+ <div class="stage">
+  <div class="phone">
+   <div class="edge"></div>
+   <div class="body"><span class="btn" style="left:-3px;top:124px;height:30px"></span><span class="btn" style="left:-3px;top:176px;height:58px"></span><span class="btn" style="right:-3px;top:196px;height:90px"></span>
+    <div class="bezel"><div class="screen"><img class="shot" src="img/learn.png" alt="Learn: level 2 of 5, Rookie, 18 of 27 lessons" loading="lazy"><div data-sb></div><div class="island"></div><div class="glare"></div></div></div>
+   </div>
+   <div class="float fl-l" style="top:62%"><div class="ic">✓</div><div><small>Level 1 · Newbie</small><b>Quiz passed · <em>9 / 10</em></b></div></div>
+   <div class="float b fl-r" style="top:14%"><div class="ic" style="background:#2A2A2E;color:#fff">E</div><div><small>Essential mode</small><b>Warm-up · Working sets</b></div></div>
+   <div class="sample">Sample data</div>
+  </div>
+ </div>
+</section>
+
+<!-- 03 SPLIT REPORT -->
+<section class="feat left" id="split">
+ <div class="glow"></div>
+ <div class="copy">
+  <div class="num"><span>03</span>— YOUR SPLIT</div>
+  <h2>Building your own split?<br><em>Get it reviewed.</em></h2>
+  <p class="lead">Week analysis adds up your whole split before you train it: sets, time, volume, intensity and fatigue, <b>muscle by muscle</b>. Then it tells you what to look at.</p>
+  <ul class="pts">
+   <li><div>Every muscle, counted<small>Sets, volume and how many days a week each one gets.</small></div></li>
+   <li><div>Things to look at<small>Muscles left behind, low volume, the same area loaded on back-to-back days.</small></div></li>
+   <li><div>Weekly fatigue<small>Know if the week is recoverable before it wrecks you.</small></div></li>
+  </ul>
+ </div>
+ <div class="stage duo">
+  <div class="phone back">
+   <div class="edge"></div>
+   <div class="body"><div class="bezel"><div class="screen"><img class="shot" src="img/split-tips.png" alt="Things to look at: abs not trained, hamstrings and calves below 10 sets" loading="lazy"><div data-sb></div><div class="island"></div><div class="glare"></div></div></div></div>
+  </div>
+  <div class="phone front">
+   <div class="edge"></div>
+   <div class="body"><span class="btn" style="right:-3px;top:124px;height:30px"></span><span class="btn" style="right:-3px;top:176px;height:58px"></span><span class="btn" style="left:-3px;top:196px;height:90px"></span>
+    <div class="bezel"><div class="screen"><img class="shot" src="img/split-report.png" alt="Week analysis of an Upper / Lower split: 74 work sets, moderate volume, RPE 8.7" loading="lazy"><div data-sb></div><div class="island"></div><div class="glare"></div></div></div>
+   </div>
+   <div class="float b fl-l" style="bottom:20%"><div class="ic am">!</div><div><small>Things to look at</small><b>Hamstrings · <em>9 sets</em> a week</b></div></div>
+   <div class="sample">Sample data</div>
+  </div>
+ </div>
+</section>
+
+<!-- 04 NUMBERS -->
+<section class="feat right" id="data">
+ <div class="glow"></div>
+ <div class="copy">
+  <div class="num"><span>04</span>— PROGRESS</div>
+  <h2>Love the numbers?<br><em>So do we.</em></h2>
+  <p class="lead">Weight, reps and RPE on every set. Your estimated max, session after session. Every record <b>saved automatically</b>, with the day you hit it.</p>
+  <ul class="pts">
+   <li><div>Four records per lift<small>Estimated 1RM, heaviest weight, best set and best session volume.</small></div></li>
+   <li><div>Graphs that tell the truth<small>See when you're climbing, and when you're stuck.</small></div></li>
+   <li><div>Your whole history<small>Every session, every set, one tap away.</small></div></li>
+  </ul>
+ </div>
+ <div class="stage">
+  <div class="phone">
+   <div class="edge"></div>
+   <div class="body"><span class="btn" style="left:-3px;top:124px;height:30px"></span><span class="btn" style="left:-3px;top:176px;height:58px"></span><span class="btn" style="right:-3px;top:196px;height:90px"></span>
+    <div class="bezel"><div class="screen"><img class="shot" src="img/progress.png" alt="Back Squat stats: estimated 1RM 163.3 kg, up 15.3 kg" loading="lazy"><div data-sb></div><div class="island"></div><div class="glare"></div></div></div>
+   </div>
+   <div class="float fl-l" style="top:20%"><div class="ic">PR</div><div><small>Back Squat · heaviest</small><b><em>140 kg</em> × 3</b></div></div>
+   <div class="float b fl-r" style="bottom:28%"><div class="ic">↗</div><div><small>Estimated 1RM</small><b><em>+15.3 kg</em> in 11 weeks</b></div></div>
+   <div class="sample">Sample data</div>
+  </div>
+ </div>
+</section>
+
+<!-- 05 PROGRAMMING -->
+<section class="feat left" id="science">
+ <div class="glow"></div>
+ <div class="copy">
+  <div class="num"><span>05</span>— EXERCISE SCIENCE</div>
+  <h2>Know every exercise,<br><em>inside out.</em></h2>
+  <p class="lead">Every main lift comes with its programming sheet: the rep range and effort that work, how long to rest, how long to recover, and <b>what it really costs you</b>.</p>
+  <ul class="pts">
+   <li><div>Fatigue cost<small>Systemic, local and spinal load, rated one by one.</small></div></li>
+   <li><div>Stimulus-to-fatigue<small>How much you get out of it for what it takes from you.</small></div></li>
+   <li><div>Muscles and resistance profile<small>How much each set counts for each muscle, and where the lift is hardest.</small></div></li>
+  </ul>
+ </div>
+ <div class="stage">
+  <div class="phone">
+   <div class="edge"></div>
+   <div class="body"><span class="btn" style="right:-3px;top:124px;height:30px"></span><span class="btn" style="right:-3px;top:176px;height:58px"></span><span class="btn" style="left:-3px;top:196px;height:90px"></span>
+    <div class="bezel"><div class="screen"><img class="shot" src="img/programming.png" alt="Back Squat programming: 3–8 reps, RIR 1–3, rest 3–5 min, fatigue cost" loading="lazy"><div data-sb></div><div class="island"></div><div class="glare"></div></div></div>
+   </div>
+   <div class="float fl-r" style="top:26%"><div class="ic">S:F</div><div><small>Back Squat</small><b>Stimulus-to-fatigue · <em>Good</em></b></div></div>
+   <div class="float b fl-l" style="bottom:18%"><div class="ic" style="background:#2A2A2E;color:#fff">35</div><div><small>Variants</small><b>Pause, tempo, pin, box…</b></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 06 LOGGING -->
+<section class="feat right" id="log">
+ <div class="glow"></div>
+ <div class="copy">
+  <div class="num"><span>06</span>— EVERY LIFTER</div>
+  <h2>Log a set<br><em>in one tap.</em></h2>
+  <p class="lead">Your last weights, reps and RPE are already there. Tap the check to confirm, or <b>type something heavier and beat them</b>. The rest timer starts on its own.</p>
+  <ul class="pts">
+   <li><div>Target on every exercise<small>Sets, reps and effort you're aiming for, right above the table.</small></div></li>
+   <li><div>Warm-up and plates<small>Warm-up sets and the plates for each side, worked out for you.</small></div></li>
+   <li><div>Live session stats<small>Duration, volume, sets done and session intensity, as you go.</small></div></li>
+  </ul>
+ </div>
+ <div class="stage">
+  <div class="phone">
+   <div class="edge"></div>
+   <div class="body"><span class="btn" style="left:-3px;top:124px;height:30px"></span><span class="btn" style="left:-3px;top:176px;height:58px"></span><span class="btn" style="right:-3px;top:196px;height:90px"></span>
+    <div class="bezel"><div class="screen"><img class="shot" src="img/log.png" alt="Logging Overhead Press: two sets done, rest timer running" loading="lazy"><div data-sb></div><div class="island"></div><div class="glare"></div></div></div>
+   </div>
+   <div class="float fl-l" style="top:52%"><div class="ic">✓</div><div><small>Set 2 · 62.5 kg × 6</small><b>Done · <em>RPE 8</em></b></div></div>
+   <div class="float b fl-r" style="bottom:12%"><svg class="ic" viewBox="0 0 40 40" style="background:none;width:38px;height:38px"><circle cx="20" cy="20" r="16" fill="none" stroke="#2A2A2E" stroke-width="5"/><circle cx="20" cy="20" r="16" fill="none" stroke="#C6FF3D" stroke-width="5" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="3" transform="rotate(-90 20 20)"/></svg><div><small>Rest timer</small><b>2:54 · <em>next: set 3</em></b></div></div>
+   <div class="sample">Sample data</div>
+  </div>
+ </div>
+</section>
+
+<section class="final" id="join">
+ <div class="glow"></div>
+ <img class="big" src="logo-mark.png" alt="">
+ <h2>Your next PR<br><em>starts here.</em></h2>
+ <p>Join the beta and be one of the first to train with OutLift.</p>
+ <div data-signup></div>
+</section>
+
+<footer>
+ <div class="brand" style="font-size:14px"><img src="logo-mark.png" alt="" style="width:22px;height:22px">OUTLIFT</div>
+ <div class="links"><a href="https://www.instagram.com/outlift.hq/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@outlift.hq" target="_blank" rel="noopener">TikTok</a><a href="privacy.html">Privacy</a></div>
+ <span>© 2026 OutLift</span>
+</footer>
+
+<script>
+// Formspree form URL (https://formspree.io/f/xxxxxxx). Empty = preview mode, nothing is sent.
+const FORM_ENDPOINT = 'https://formspree.io/f/xqpqrvvw';
+
+const sbHtml = document.getElementById('tpl-sb').innerHTML;
+document.querySelectorAll('[data-sb]').forEach(e => e.outerHTML = sbHtml);
+const signupHtml = document.getElementById('tpl-signup').innerHTML;
+document.querySelectorAll('[data-signup]').forEach(e => e.outerHTML = signupHtml);
+
+const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+// one submission per person: email + answers together (Formspree's free plan counts every submission)
+async function send(payload) {
+  if (!FORM_ENDPOINT) { console.log('preview, not sent:', payload); return true; }
+  try {
+    const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+    return r.ok;
+  } catch (e) { return false; }
+}
+
+document.querySelectorAll('.signup').forEach(box => {
+  const form = box.querySelector('form'), input = form.querySelector('input'), err = box.querySelector('.err');
+  const survey = box.querySelector('.survey'), done = box.querySelector('.done');
+  let email = '';
+  input.addEventListener('input', () => { err.style.display = 'none'; });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    email = input.value.trim();
+    if (!validEmail(email)) { err.textContent = 'Enter a valid email address.'; err.style.display = 'block'; input.focus(); return; }
+    form.style.display = 'none'; survey.style.display = 'block';
+  });
+  survey.querySelectorAll('.q').forEach(q => {
+    const multi = q.hasAttribute('data-multi');
+    q.querySelectorAll('button').forEach(b => {
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-pressed') === 'true';
+        if (!multi) q.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+        b.setAttribute('aria-pressed', String(!on));
+      });
+    });
+  });
+  const finish = async withAnswers => {
+    const payload = { email, _gotcha: form._gotcha.value }; // _gotcha: hidden anti-bot field, Formspree drops submissions that fill it
+    if (withAnswers) survey.querySelectorAll('.q').forEach(q => {
+      const picked = [...q.querySelectorAll('button[aria-pressed=true]')].map(b => b.textContent);
+      if (picked.length) payload[q.dataset.q] = picked.join(', ');
+    });
+    survey.querySelectorAll('[data-send],[data-skip]').forEach(b => b.disabled = true);
+    const ok = await send(payload);
+    if (!ok) {
+      survey.querySelectorAll('[data-send],[data-skip]').forEach(b => b.disabled = false);
+      err.textContent = "Couldn't sign you up. Check your connection and try again."; err.style.display = 'block';
+      return;
+    }
+    err.style.display = 'none'; survey.style.display = 'none'; done.style.display = 'block';
+  };
+  survey.querySelector('[data-send]').addEventListener('click', () => finish(true));
+  survey.querySelector('[data-skip]').addEventListener('click', () => finish(false));
+});
+
+// hero phone follows the cursor a little (desktop only)
+const ph = document.getElementById('heroPhone');
+if (matchMedia('(min-width:961px) and (hover:hover)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  addEventListener('mousemove', e => {
+    if (scrollY > innerHeight) return;
+    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+    ph.style.transform = `scale(var(--ps)) rotateY(${-26 + x * 10}deg) rotateX(${9 - y * 8}deg) rotateZ(4deg)`;
+  });
+}
+</script>
+</body>
+</html>
